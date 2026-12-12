@@ -167,10 +167,19 @@ export function IconSelect({
                 placeholder="Search by technology name"
                 autoFocus
                 onChange={(event) => setSearch(event.target.value)}
+                onKeyDown={(event) => {
+                  // Enter picks the top match, so typing a name and confirming works.
+                  if (event.key !== 'Enter' || !search.trim() || !filteredOptions.length) return
+                  event.preventDefault()
+                  const [first] = filteredOptions
+                  onChange(first.id, first.label)
+                  setSearch('')
+                  setOpen(false)
+                }}
               />
             </div>
 
-            <p className="admin-section-sub" role="status">{filteredOptions.length} icons{filteredOptions.length > 120 ? ' — showing the first 120. Search to narrow the list.' : ''}</p>
+            <p className="admin-section-sub" role="status">Click an icon to select it (or press Enter for the first match). {filteredOptions.length} icons{filteredOptions.length > 120 ? ' — showing the first 120. Search to narrow the list.' : ''}</p>
             <div className="admin-icon-library-grid">
               {filteredOptions.slice(0, 120).map((item) => (
                 <button
@@ -195,7 +204,7 @@ export function IconSelect({
             <div className="admin-icon-upload">
               <div>
                 <h3>Upload new icon</h3>
-                <p>It will be saved to the shared library for future skills and projects.</p>
+                <p>Only needed when the icon is not in the list above. It will be saved to the shared library for future skills and projects.</p>
               </div>
               <div className="admin-icon-upload-fields">
                 <div className="admin-field">
@@ -219,7 +228,7 @@ export function IconSelect({
               </div>
               {error ? <p className="admin-inline-error">{error}</p> : null}
               <button className="admin-btn admin-btn-sm" type="button" disabled={uploading} onClick={() => void uploadIcon()}>
-                {uploading ? 'Uploading…' : 'Upload and select'}
+                {uploading ? 'Uploading…' : 'Upload new icon'}
               </button>
             </div>
           </section>
