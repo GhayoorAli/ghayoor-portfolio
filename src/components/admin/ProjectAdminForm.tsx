@@ -60,6 +60,19 @@ export function ProjectAdminForm({
 
   const detectedProject = useMemo(() => applyReadmeToProject(project, readme, icons), [project, readme, icons])
   const stack = manualStack ?? detectedProject.stack
+  const [draggedTech, setDraggedTech] = useState<number | null>(null)
+  const [techDropIndex, setTechDropIndex] = useState<number | null>(null)
+
+  const moveTech = (from: number, to: number) => {
+    if (from === to || from < 0 || to < 0 || from >= stack.length || to >= stack.length) return
+    const next = [...stack]
+    next.splice(to, 0, next.splice(from, 1)[0])
+    setManualStack(next)
+  }
+  const endTechDrag = () => {
+    setDraggedTech(null)
+    setTechDropIndex(null)
+  }
 
   const title = useMemo(
     () => (project.id ? `Edit · ${project.name || project.slug}` : 'New project'),
@@ -360,11 +373,52 @@ export function ProjectAdminForm({
 
       <section className="admin-card">
         <div className="admin-section-head">
-          <div><h2>Technologies</h2><p className="admin-section-sub">Detected from your README. Search the bundled library to add or correct icons. The same library is available in Skills.</p></div>
+          <div><h2>Technologies</h2><p className="admin-section-sub">Detected from your README. Drag the grip to reorder; the first three appear on the project card. Search the bundled library to add or correct icons. The same library is available in Skills.</p></div>
           <button type="button" className="admin-btn secondary admin-btn-sm" onClick={() => setManualStack(null)}>Detect from README</button>
         </div>
         <div className="admin-stack">
-          {stack.map((item, index) => <div className="admin-tech-row" key={`${index}-${item.id}`}>
+          {stack.map((item, index) => <div
+            className={[
+              'admin-tech-row',
+              draggedTech === index ? 'is-dragging' : '',
+              draggedTech !== null && draggedTech !== index && techDropIndex === index
+                ? draggedTech < index ? 'is-drop-after' : 'is-drop-before'
+                : '',
+            ].filter(Boolean).join(' ')}
+            key={`${index}-${item.id}`}
+            onDragOver={event => {
+              if (draggedTech === null) return
+              event.preventDefault()
+              event.dataTransfer.dropEffect = 'move'
+              if (techDropIndex !== index) setTechDropIndex(index)
+            }}
+            onDrop={event => {
+              if (draggedTech === null) return
+              event.preventDefault()
+              moveTech(draggedTech, index)
+              endTechDrag()
+            }}
+          >
+            <button
+              type="button"
+              className="admin-icon-btn admin-drag-grip"
+              draggable
+              title="Drag to reorder"
+              aria-label={`Drag ${item.name || 'technology'} to reorder, or use the up and down arrow keys`}
+              onDragStart={event => {
+                setDraggedTech(index)
+                event.dataTransfer.effectAllowed = 'move'
+                event.dataTransfer.setData('text/plain', String(index))
+                const row = event.currentTarget.parentElement
+                if (row) event.dataTransfer.setDragImage(row, 20, 20)
+              }}
+              onDragEnd={endTechDrag}
+              onKeyDown={event => {
+                if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
+                event.preventDefault()
+                moveTech(index, index + (event.key === 'ArrowUp' ? -1 : 1))
+              }}
+            >⠿</button>
             <IconSelect value={item.id} options={icons}
               onIconCreated={icon => setIcons(previous => [...previous.filter(item => item.id !== icon.id), icon])}
               onChange={(id, name) => setManualStack(stack.map((item, i) => i === index ? { id, name, icon_url: icons.find(icon => icon.id === id)?.src } : item))} />
