@@ -363,3 +363,14 @@ a:hover .ref-roll>span+span,button:hover .ref-roll>span+span,a:focus-visible .re
   .ref-hero-badges[data-menu-clearance="compact"] .ref-project-badge{padding-block:12px}
 }
 .ref-faq-item p{white-space:pre-line}
+
+/* Project cards: tags, cover and copy are stacked, so the cover keeps one fixed shape and can never run into the title. */
+.ref-project{display:flex;flex-direction:column}
+.ref-project-top{position:relative;inset:auto;order:1;flex:none;margin:1.25vw 1.25vw 0}
+.ref-project-stage{position:relative;z-index:1;order:2;flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;padding:18px 0 22px}
+.ref-project-device{position:relative;inset:auto;flex:none;width:78%;max-height:100%;display:flex;flex-direction:column}
+.ref-device-bar{flex:none}
+.ref-project-device img{flex:1 1 auto;min-height:0;height:auto;max-height:none;aspect-ratio:16 / 10}
+.ref-project-copy{position:relative;inset:auto;order:3;flex:none;margin:0 1.25vw 1.81vw}
+.ref-project-copy h3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-bottom:.08em}
+@media(max-width:767px){.ref-project-top{margin:16px 16px 0}.ref-project-copy{margin:0 16px 22px}.ref-project-device{top:auto}}
